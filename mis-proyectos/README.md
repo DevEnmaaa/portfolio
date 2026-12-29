@@ -1,0 +1,15 @@
+# Mis proyectos / My projects
+
+A collection of original, self-contained software demonstrations developed with AI assistance and curated by **Alam de los Ángeles · Developer**.
+
+Each project uses fictional or explicitly local-only data; these are not client engagements. No credentials, personal records or production systems are included.
+
+## Project index / Índice
+
+| Project / Proyecto | What it does / Qué hace | Technology |
+| --- | --- | --- |
+| [ScopeGuard](scopeguard/) | Estimate scope changes, pending cost exposure and timeline impact / Estima el impacto económico y temporal de cambios de alcance | HTML, CSS, JavaScript, Node.js |
+
+[Developer portfolio](https://alam-de-los-angeles.pages.dev/)
+
+New projects are kept in independent folders. Follow each README for usage and tests.

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An offline project change-control and scope impact planner for freelancers.">
+<title>ScopeGuard · Project change lab</title>
+<link href="./styles.css" rel="stylesheet">
+</head>
+<body>
+<a class="skip" href="#main">Skip to dashboard</a>
+<header class="topbar">
+<div class="brand"><div class="brandIcon" aria-hidden="true">S<span>.</span></div><div><b>ScopeGuard</b><span>PROJECT CHANGE LAB</span></div></div>
+<div class="topActions"><span class="localBadge"><i></i> Local workspace</span><button class="secondary" id="export">↓ Export CSV</button></div>
+</header>
+<main id="main">
+<section class="intro"><div><p class="eyebrow">CHANGE CONTROL / WORKSPACE 01</p><h1>Know the cost<br>of every change<span>.</span></h1><p class="sub">Turn uncertain scope into a transparent cost estimate before agreeing to extra work.</p></div><div class="introButtons"><span class="sampleBadge">DEMO DATA · EDITABLE</span><button id="add" class="primary">＋ New change request</button></div></section>
+<section class="projectPanel" aria-labelledby="projectTitle">
+<div class="projectHead"><div><p class="eyebrow">BASELINE</p><h2 id="projectTitle">Project settings</h2></div><span id="saveStatus" role="status">Saved locally</span></div>
+<form id="settings" class="settings">
+<label class="projectName">Project name<input name="project" maxlength="100" required></label>
+<label>Budget (USD)<input type="number" name="baseBudget" min="0" max="1000000000" step=".01" required></label>
+<label>Base hours<input type="number" name="baseHours" min="0" max="100000" step=".25" required></label>
+<label>Hours / week<input type="number" name="capacity" min=".25" max="1000" step=".25" required></label>
+<label>Change reserve (USD)<input type="number" name="reserve" min="0" max="1000000000" step=".01" required></label>
+<button class="secondary saveButton" type="submit">Save baseline</button>
+</form>
+</section>
+<section class="stats" aria-label="Impact overview">
+<article class="stat"><p class="eyebrow">COMMITTED TOTAL</p><strong id="committed">$0</strong><small id="committedNote">Baseline + approved changes</small></article>
+<article class="stat"><p class="eyebrow">PENDING EXPOSURE</p><strong id="pending">$0</strong><small id="pendingNote">Not yet agreed</small></article>
+<article class="stat"><p class="eyebrow">RESERVE REMAINING</p><strong id="remaining">$0</strong><small id="reserveNote">Available for additional scope</small></article>
+<article class="stat"><p class="eyebrow">COMMITTED TIMELINE</p><strong id="weeks">0 weeks</strong><small id="weeksNote">At your weekly capacity</small></article>
+</section>
+<section class="workGrid">
+<article class="board">
+<div class="sectionTop"><div><p class="eyebrow">REQUEST REGISTER</p><h2>Change requests</h2></div><span id="requestCount" class="count">0 requests</span></div>
+<div class="filters"><label class="search"><span class="sr">Search requests</span><input id="query" type="search" placeholder="Search a request…"></label><label class="sr" for="sort">Sort requests</label><select id="sort"><option value="recent">Recently added</option><option value="cost">Highest cost</option><option value="hours">Most hours</option></select></div>
+<div class="tabs" role="group" aria-label="Filter by status"><button class="tab active" data-filter="all" aria-pressed="true">All</button><button class="tab" data-filter="pending" aria-pressed="false">Pending</button><button class="tab" data-filter="approved" aria-pressed="false">Approved</button><button class="tab" data-filter="rejected" aria-pressed="false">Rejected</button></div>
+<div id="requests" class="requests"></div>
+</article>
+<aside class="impactPanel" aria-labelledby="impactTitle">
+<p class="eyebrow">DECISION SUPPORT</p><h2 id="impactTitle">Impact breakdown</h2><p class="muted">Separate accepted scope from requests still under review.</p>
+<div class="meterLabel"><span>Original budget</span><b id="baseBar"></b></div><div class="meter"><i id="baseMeter"></i></div>
+<div class="meterLabel"><span>Approved changes</span><b id="approvedBar"></b></div><div class="meter mint"><i id="approvedMeter"></i></div>
+<div class="meterLabel"><span>Pending changes</span><b id="pendingBar"></b></div><div class="meter amber"><i id="pendingMeter"></i></div>
+<div class="scenario"><div class="scenarioTop"><span>IF ALL PENDING ARE ACCEPTED</span><span class="pill pending">Scenario</span></div><strong id="scenarioBudget"></strong><p id="scenarioTimeline"></p><p id="scenarioNote"></p></div>
+<div class="impactFoot"><b>How it works</b><p>Change cost = hours × hourly rate × (1 + contingency %). Time is estimated from the total hours and your weekly capacity. No calendar constraints are modeled.</p></div>
+</aside>
+</section>
+<footer><span>ScopeGuard · Demonstration project developed with AI assistance. Fictional data; not client work.</span><div><a href="https://alam-de-los-angeles.pages.dev/" target="_blank" rel="noopener noreferrer">Alam de los Ángeles · Developer</a><button id="reset" class="textButton">Reset demo data</button></div></footer>
+</main>
+<dialog id="editor" aria-labelledby="editorTitle">
+<form id="requestForm" method="dialog">
+<div class="dialogTop"><div><p class="eyebrow">REQUEST DETAILS</p><h2 id="editorTitle">New change request</h2></div><button type="button" id="close" class="iconButton" aria-label="Close">×</button></div>
+<div class="formGrid"><label class="wide">Request title<input name="title" maxlength="100" required placeholder="e.g. Add a booking page"></label><label>Category<select name="kind"><option value="feature">Feature</option><option value="design">Design</option><option value="integration">Integration</option><option value="content">Content</option><option value="maintenance">Maintenance</option></select></label><label>Status<select name="status"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label><label>Estimated hours<input type="number" name="hours" min=".25" max="1000" step=".25" required value="4"></label><label>Hourly rate (USD)<input type="number" name="rate" min="0" max="100000" step=".01" required value="35"></label><label class="wide">Contingency (%)<input type="number" name="contingency" min="0" max="100" step="1" required value="10"></label><label class="wide">Notes<textarea name="note" maxlength="500" rows="3" placeholder="Define what is included, excluded or uncertain."></textarea></label></div>
+<div class="previewTotal"><span>Estimated change cost</span><strong id="previewCost">$0</strong></div><p id="formError" role="alert"></p>
+<div class="dialogActions"><button type="button" id="remove" class="danger" hidden>Remove request</button><button id="cancel" type="button" class="secondary">Cancel</button><button class="primary" type="submit">Save request</button></div>
+</form></dialog>
+<noscript>JavaScript is required for the local dashboard.</noscript><script type="module" src="./app.mjs"></script>
+</body></html>
