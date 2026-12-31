@@ -1,0 +1,25 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {parseCSV,parseAmount,dayNumber,readRecords,reconcile,reportCSV,formatCents,SAMPLE_INVOICES,SAMPLE_PAYMENTS} from '../engine.mjs';
+const fixture=(lines,kind='i')=>readRecords('reference,date,amount,name\n'+lines,kind);
+const sample=()=>reconcile(readRecords(SAMPLE_INVOICES,'invoice'),readRecords(SAMPLE_PAYMENTS,'payment'),3);
+test('CSV BOM, CRLF, commas and escaped quotes',()=>assert.deepEqual(parseCSV('\uFEFFreference,date,amount,name\r\nX,2026-12-31,23.50,"A, ""B"""\r\n'),[['reference','date','amount','name'],['X','2026-12-31','23.50','A, "B"']]));
+test('quoted multiline and trailing cells',()=>assert.deepEqual(parseCSV('a,b,c\n"first\nsecond",x,\n'),[['a','b','c'],['first\nsecond','x','']]));
+test('malformed quotes rejected',()=>{for(const text of ['a,"b','a,b"c','"a"b,c'])assert.throws(()=>parseCSV(text));});
+test('CSV bounded size and rows',()=>{assert.throws(()=>parseCSV('a'.repeat(1000001)));assert.throws(()=>parseCSV('a\n'+'b\n'.repeat(2001)));});
+test('integer cents and exact display',()=>{assert.equal(parseAmount(' 10.1 '),1010);assert.equal(parseAmount('0.01'),1);assert.equal(formatCents(10001),'100.01');});
+test('reject lossy, negative, scientific, grouped, zero amounts',()=>{for(const x of ['0','-2','1e3','1,000','1.123','USD 10','10000000000'])assert.throws(()=>parseAmount(x));});
+test('calendar validation including leap day',()=>{assert.equal(dayNumber('2024-03-01')-dayNumber('2024-02-29'),1);for(const d of ['2026-02-29','2026-12-32','31/12/2026','2026-1-01','1800-01-01'])assert.throws(()=>dayNumber(d));});
+test('required headers, duplicate columns and no records',()=>{for(const x of ['','ref,date,amount\nx,2026-12-01,10','reference,date,amount,amount\nx,2026-12-01,10,10','reference,date,amount'])assert.throws(()=>readRecords(x,'i'));});
+test('wrong column count, missing reference and long reference',()=>{for(const x of ['X,2026-12-01,10',' ,2026-12-01,10,n', 'A'.repeat(101)+',2026-12-01,10,n'])assert.throws(()=>fixture(x));});
+test('optional name, reordered header, Unicode normalization',()=>{const r=readRecords('Amount,Date,Reference\n10,2026-12-01, Ａbc ','i')[0];assert.equal(r.cents,1000);assert.equal(r.key,'ABC');assert.equal(r.name,'');});
+test('demo counts and cents reconcile exactly',()=>{const s=sample().summary;assert.deepEqual(s,{invoices:6,payments:6,matched:2,ambiguous:3,unmatched:3,unallocated:2,invoiceTotal:367000,paymentTotal:383000,matchedCents:205000,pendingCents:162000,unallocatedCents:178000});});
+test('reciprocal uniqueness: two invoices never share a payment',()=>{const i=fixture('X,2026-12-01,10,a\nX,2026-12-01,10,b'),p=fixture('x,2026-12-01,10,p','p');const r=reconcile(i,p);assert.equal(r.summary.matched,0);assert.equal(r.summary.ambiguous,3);});
+test('different amounts or references never matched',()=>{const r=reconcile(fixture('X,2026-12-01,10,a'),fixture('X,2026-12-01,10.01,b\nY,2026-12-01,10,c','p'));assert.equal(r.summary.matched,0);assert.equal(r.summary.unallocated,2);});
+test('tolerance boundary and UTC calendar day',()=>{const i=fixture('X,2026-12-01,10,a'),p=fixture('X,2026-12-04,10,p','p');assert.equal(reconcile(i,p,3).summary.matched,1);assert.equal(reconcile(i,p,2).summary.matched,0);});
+test('reject invalid date tolerances',()=>{for(const t of [-1,2.5,31,NaN,'3'])assert.throws(()=>reconcile([],[],t));});
+test('empty engine result',()=>assert.equal(reconcile([],[]).summary.matched,0));
+test('export includes all entries and exact cents; escapes formulas and quotes',()=>{const i=fixture('X,2026-12-01,10,"=SUM(1,2)"'),p=fixture('X,2026-12-01,10,p','p');const data=parseCSV(reportCSV(reconcile(i,p).entries));assert.equal(data.length,2);assert.equal(data[1][3],'10.00');assert.equal(data[1][4],"'=SUM(1,2)");assert.equal(parseCSV(reportCSV(sample().entries)).length,sample().entries.length+1);});
+test('no double-counted payment among reconciled rows',()=>{const result=sample(),used=result.entries.filter(e=>e.status==='matched').map(e=>e.payment.id);assert.equal(new Set(used).size,used.length);assert.equal(result.summary.matchedCents+result.summary.unallocatedCents,result.summary.paymentTotal);});
+
+test('maximum duplicate batch stays ambiguous without paired amounts',()=>{const data=Array.from({length:2000},()=> 'X,2026-12-01,10,a').join('\n');const r=reconcile(fixture(data),fixture(data,'p'));assert.equal(r.summary.matched,0);assert.equal(r.summary.ambiguous,4000);assert.equal(r.summary.pendingCents,2000000);});

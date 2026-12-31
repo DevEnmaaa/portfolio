@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>LedgerMatch — Conciliación local</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><div class="brand"><span class="logo" aria-hidden="true">LM</span><div><strong>LedgerMatch</strong><small>FINANCE OPS / 03</small></div></div><span class="privacy"><b></b> Solo en este dispositivo</span></header>
+<main>
+<section class="hero"><div><p class="eyebrow">CONTROL DE INGRESOS</p><h1>Haz que tus números<br> <em>cuadren.</em></h1><p>Compara facturas y pagos de dos archivos CSV. Confirma coincidencias únicas y detecta los casos que requieren revisión.</p></div><aside class="hero-note"><span>01 / 02 / 03</span><strong>Importa. Cruza.<br>Revisa.</strong><p>Sin conexiones bancarias ni envíos externos. No sustituye una revisión contable.</p></aside></section>
+<div class="workspace">
+<section class="panel input"><div class="section-title"><div><p class="eyebrow">PASO 01</p><h2>Datos de entrada</h2></div><button id="sample" class="secondary">Usar ejemplo ficticio</button></div>
+<p class="note">CSV separado por comas. Columnas: <code>reference,date,amount</code> y <code>name</code> opcional. Fecha AAAA-MM-DD, importe 1234.56. Una sola moneda por sesión.</p>
+<div class="inputs">
+<div><label for="invoices">Facturas</label><input id="invoice-file" aria-label="Importar CSV de facturas" type="file" accept=".csv,text/csv"><textarea id="invoices" placeholder="reference,date,amount,name" spellcheck="false"></textarea></div>
+<div><label for="payments">Pagos</label><input id="payment-file" aria-label="Importar CSV de pagos" type="file" accept=".csv,text/csv"><textarea id="payments" placeholder="reference,date,amount,name" spellcheck="false"></textarea></div>
+</div>
+<div class="actions"><label for="tolerance">Tolerancia de fechas <select id="tolerance"><option value="0">Mismo día</option><option value="3" selected>± 3 días</option><option value="7">± 7 días</option><option value="30">± 30 días</option></select></label><button id="reset" class="secondary">Limpiar</button><button id="run" class="primary">Conciliar archivos →</button></div>
+<p id="error" role="alert" class="error"></p>
+</section>
+<section class="panel results"><div class="section-title"><div><p class="eyebrow">PASO 02</p><h2>Resultado del cruce</h2></div><button id="export" class="secondary" disabled>↓ Exportar CSV</button></div>
+<p id="status" role="status" class="note">Empieza importando archivos o cargando el ejemplo.</p>
+<div class="stats"><article><span>Conciliadas</span><strong id="matched">—</strong><small id="ratio">Facturas</small></article><article><span>Importe conciliado</span><strong id="matched-total">—</strong><small>Sin símbolo de moneda</small></article><article><span>Pendiente facturas</span><strong id="pending">—</strong><small>Por revisar</small></article><article><span>Pagos sin conciliar</span><strong id="unallocated">—</strong><small>Por revisar</small></article></div>
+<div class="review"><div><p class="eyebrow">PASO 03</p><h3>Detalle de revisión</h3></div><label for="filter">Mostrar <select id="filter"><option value="all">Todos</option><option value="matched">Conciliados</option><option value="ambiguous">Ambiguos</option><option value="unmatched">Facturas sin pago</option><option value="unallocated">Pagos sin factura</option></select></label></div>
+<div class="table-wrap"><table><thead><tr><th>Estado</th><th>Factura</th><th>Pago</th><th>Importe</th><th>Motivo</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Sin resultados todavía.</td></tr></tbody></table></div>
+<p class="note">Solo se marca una pareja cuando referencia, importe y fecha coinciden y es única en ambos archivos. Los ambiguos no se suman como conciliados.</p>
+</section></div>
+</main>
+<footer><a href="https://alam-de-los-angeles.pages.dev/" rel="noopener noreferrer">Alam de los Ángeles · Developer</a><span>Demostración original desarrollada con asistencia de IA · Datos ficticios</span></footer>
+<script type="module" src="app.mjs"></script>
+</body></html>
